@@ -1,5 +1,5 @@
 // Service worker: makes the library work offline.
-// Notes, the paper list and pages: network first, cached copy when offline (so edits show up when online).
+// Notes, the paper list and pages: network first (so edits show up when online), the saved copy if the network fails or takes over 3 s.
 // PDFs, the viewer, fonts and libraries: cached copy first (they rarely change).
 // "Save for offline" on the library page sends saveAll, which caches every file listed in files.json.
 const CACHE = "mma-v1";
@@ -14,13 +14,14 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     if (FRESH.test(url.pathname)) {
-      try {
-        const res = await fetch(e.request);
-        if (res.ok) cache.put(e.request, res.clone());
-        return res;
-      } catch (err) {
-        return (await cache.match(e.request, { ignoreSearch: true })) || Response.error();
-      }
+      // Network first, but give up after 3 s if a saved copy exists: on a plane or a captive-portal wifi the
+      // network often hangs instead of failing. The network answer still refreshes the cache when it arrives.
+      const net = fetch(e.request).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => null);
+      e.waitUntil(net);
+      const saved = await cache.match(e.request, { ignoreSearch: true });
+      if (!saved) return (await net) || Response.error();
+      const res = await Promise.race([net, new Promise(r => setTimeout(() => r(null), 3000))]);
+      return res || saved;
     }
     const hit = await cache.match(e.request, { ignoreSearch: true });
     if (hit) return hit;
