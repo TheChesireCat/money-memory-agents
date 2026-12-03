@@ -16,7 +16,8 @@ self.addEventListener("fetch", e => {
     if (FRESH.test(url.pathname)) {
       // Network first, but give up after 3 s if a saved copy exists: on a plane or a captive-portal wifi the
       // network often hangs instead of failing. The network answer still refreshes the cache when it arrives.
-      const net = fetch(e.request).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => null);
+      // cache: "no-cache" asks the server instead of trusting the browser's 10-minute HTTP cache.
+      const net = fetch(url.href, { cache: "no-cache", credentials: "same-origin" }).then(res => { if (res.ok) cache.put(e.request, res.clone()); return res; }).catch(() => null);
       e.waitUntil(net);
       const saved = await cache.match(e.request, { ignoreSearch: true });
       if (!saved) return (await net) || Response.error();
