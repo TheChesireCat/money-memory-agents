@@ -16,7 +16,30 @@ Read the 15 papers in `papers/` closely, on a laptop or a phone, with internet o
 | 700 to 1000px | The PDF full width; notes in a drawer that slides in from the right |
 | Under 700px (phones) | Two tabs, **Paper** and **Notes**. Each note has a "p. 4" link that switches to Paper at that page |
 
-The notes column copies the learned-computation stylesheet: white page, black Libertinus Serif, plain bordered tables, h2 with a black rule, MathJax for maths. There is one light theme. The fonts are served from the repo.
+## Style
+The notes column, and the index page, copy the plain style of https://thechesirecat.github.io/learned-computation/ :
+- White page, black Libertinus Serif, a 50rem column, and h2 headings with a black rule.
+- Plain bordered tables with grey header rows. As on that site, table rows stack into blocks on phones so nothing scrolls sideways.
+- Equations in LaTeX, rendered with KaTeX as on that site (`$…$` inline, `$$…$$` displayed). Displayed equations scroll sideways on their own instead of breaking the page.
+- Figures as plain images with small captions.
+- One light theme. The fonts are served from the repo.
+
+**Callouts** reuse that site's Question block: a 3px black rule on the left and a bold lead word. In the notes they are written as Markdown callouts, which GitHub also displays:
+
+```markdown
+> [!question]
+> Does a public record do everything money does?
+```
+
+| Callout | Lead word | Use |
+|---|---|---|
+| `question` | Question. | What the paper asks, or what we still want to know |
+| `claim` | Claim. | What the paper says it shows, with its page |
+| `definition` | Definition. | A term or symbol at first use |
+| `ours` | For our project. | What this means for our experiments |
+| `check` | Not checked. | Something we haven't verified against the paper yet |
+
+All of them keep the same black-and-white look: only the lead word changes, never the colour.
 
 ## The PDF viewer
 Reuse catCafe's PDF.js viewer (`SelfStudy/viewer/`, PDF.js 4.0.379) and its message shim. The shim already sends `viewerReady`, `pageChanged`, `selectionText` and `pageText`, and accepts `openFile`, `setPage`, `requestCurrentPage`, `requestSelectionText` and `requestPageText`. Add one message, `highlightQuote`, which runs PDF.js's own phrase search to mark a quote on its page. Copy the viewer without its `.map` files (about 7 MB smaller).
@@ -27,7 +50,7 @@ Sync between the columns:
 - Selecting text in the PDF shows "copy as quote", which builds a note anchor to paste into the notes file.
 
 ## Notes format
-One Markdown file per paper, `notes/<slug>.md`, rendered in the browser (marked + MathJax from cdnjs):
+One Markdown file per paper, `notes/<slug>.md`, rendered in the browser (marked for Markdown, KaTeX for maths, both from cdnjs):
 
 ```markdown
 ---
