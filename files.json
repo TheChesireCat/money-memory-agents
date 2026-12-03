@@ -1,6 +1,8 @@
 [
+"./",
 "index.html",
 "read.html",
+"explainer.html",
 "papers.json",
 "manifest.webmanifest",
 "sw.js",
@@ -36,6 +38,8 @@
 "assets/vendor/katex/katex.min.css",
 "assets/vendor/katex/katex.min.js",
 "assets/vendor/marked.min.js",
+"assets/vendor/mathjax/tex-svg.min.js",
+"assets/vendor/vis-network.min.js",
 "assets/vendor/viz-standalone.js",
 "papers/arruda-gracia-lazaro-aleta-moreno-2026-collective-cooperation-without-individual-fidelity.pdf",
 "papers/bigoni-camera-casari-2015-money-is-more-than-memory-wp.pdf",

@@ -3,9 +3,9 @@
 import json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
-keep = ["index.html", "read.html", "papers.json", "manifest.webmanifest", "sw.js"]
+keep = ["./", "index.html", "read.html", "explainer.html", "papers.json", "manifest.webmanifest", "sw.js"]
 for folder in ["assets", "papers", "notes", "viewer"]:
     keep += sorted(str(p.relative_to(root)) for p in (root / folder).rglob("*") if p.is_file() and not p.name.startswith("."))
-keep = [k for k in keep if (root / k).exists()]
+keep = [k for k in keep if k == "./" or (root / k).exists()]
 (root / "files.json").write_text(json.dumps(keep, indent=0) + "\n")
-print(len(keep), "files,", round(sum((root / k).stat().st_size for k in keep) / 1e6, 1), "MB")
+print(len(keep), "files,", round(sum((root / k).stat().st_size for k in keep if k != "./") / 1e6, 1), "MB")
