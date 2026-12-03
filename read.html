@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="reader">
+<div class="bar">
+  <a href="./">◂ Library</a>
+  <span class="title" id="title"></span>
+  <span class="tabs"><button id="tab-paper" aria-pressed="true">Paper</button><button id="tab-notes" aria-pressed="false">Notes</button></span>
+  <button class="drawer-toggle" id="drawer">Notes</button>
+</div>
+<div class="panes">
+  <div class="pdf"><iframe id="viewer" title="PDF"></iframe></div>
+  <div class="notes" id="notes"><div class="page" id="notes-page"><p class="muted">Loading notes…</p></div></div>
+</div>
+<script src="assets/vendor/marked.min.js"></script>
+<script src="assets/vendor/js-yaml.min.js"></script>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/notes.js"></script>
+<script src="assets/reader.js"></script>
+</body>
+</html>

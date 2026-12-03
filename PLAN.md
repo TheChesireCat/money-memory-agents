@@ -1,12 +1,12 @@
 # Reader design plan
 
-Status: proposal, waiting for approval. Site: https://thechesirecat.github.io/money-memory-agents/
+Status: approved 2026-12-02 for all papers; being built. Site: https://thechesirecat.github.io/money-memory-agents/
 
 ## Goal
 Read the 15 papers in `papers/` closely, on a laptop or a phone, with internet or without (the flight). Each paper sits beside its notes. One index page lists the papers and shows how they connect.
 
 ## Pages
-- **`index.html`, the library.** The papers grouped as in the README (close reads, one-question reads, framing). Each entry shows the title, authors, year, read depth and the one-line question it answers. Below the list is a network diagram (vis-network, as in the class-project explainer): papers are nodes, and labelled edges say how they relate, e.g. "tests Kocherlakota 1998", "copies the design of Gracia-Lázaro 2012", "network version of Bigoni 2020".
+- **`index.html`, the library.** The papers grouped as in the README (close reads, one-question reads, framing). Each entry shows the title, authors, year, read depth and the one-line question it answers. Below the list is a diagram drawn with Graphviz in the browser (viz.js): papers are nodes, and labelled edges say how they relate, e.g. "tests Kocherlakota 1998", "copies the design of Gracia-Lázaro 2012", "network version of Bigoni 2020".
 - **`read.html?p=<slug>`, the reader.** One page for every paper. The slug is the PDF file name without `.pdf`.
 
 ## Layout
@@ -37,6 +37,8 @@ The notes column, and the index page, copy the plain style of https://thechesire
 | `claim` | Claim. | What the paper says it shows, with its page |
 | `definition` | Definition. | A term or symbol at first use |
 | `ours` | For our project. | What this means for our experiments |
+| `why` | Why this way? | Why the authors made a design choice, with our best answer |
+| `objection` | Objection. | A doubt about a premise or inference, followed by an attempted answer |
 | `check` | Not checked. | Something we haven't verified against the paper yet |
 
 All of them keep the same black-and-white look: only the lead word changes, never the colour.
@@ -77,6 +79,9 @@ Their claim, in our words, and why it matters for us.
 
 ## Offline
 The site is an installable web app (a manifest plus a service worker). A **Save for offline** button on the index caches every PDF (about 20 MB), note, font, script and the viewer, and shows progress. After that it opens without a connection, on the phone's home screen or in the laptop browser.
+
+## How the notes are written
+Sonnet agents write the notes, one paper or pair of papers each, following `NOTES_GUIDE.md`: read the whole paper, explain it section by section, question its premises and design choices, try to answer each question, and say what it means for our project. A second set of Sonnet agents then red-teams each file against the PDF. Every quote is checked against its page by `tools/check_notes.py`.
 
 ## Order of work
 1. Skeleton, the viewer and one paper (Bigoni, Camera and Casari 2020) with notes that you check on a laptop and a phone.

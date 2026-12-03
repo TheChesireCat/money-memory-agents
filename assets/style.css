@@ -1,0 +1,91 @@
+/* One stylesheet for the library and the reader. Copied from the learned-computation site:
+   white page, black text, Libertinus Serif, plain tables, black-rule callouts. */
+@font-face { font-family: 'Libertinus Serif'; src: url('fonts/Libertinus-regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Libertinus Serif'; src: url('fonts/Libertinus-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Libertinus Serif'; src: url('fonts/Libertinus-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Libertinus Serif'; src: url('fonts/Libertinus-bold-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: #000; font: 18px/1.55 "Libertinus Serif", Georgia, serif; }
+.page { margin: 2.5rem auto; padding: 0 16px; max-width: 50rem; }
+h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 .25rem; }
+h2 { font-size: 1.2rem; margin: 2.2rem 0 .5rem; border-bottom: 1px solid #000; }
+h3 { font-size: 1rem; margin: 1.5rem 0 .3rem; }
+p, ul, ol { margin: .5rem 0; }
+a { color: #00e; }
+a:visited { color: #551a8b; }
+.sub { margin: 0 0 1rem; }
+.small { font-size: .85rem; }
+.muted { color: #555; }
+code, pre { font: .85rem/1.45 Menlo, Consolas, monospace; }
+pre { overflow-x: auto; border: 1px solid #ccc; padding: .6rem; }
+img, svg { max-width: 100%; height: auto; }
+figure { margin: 1.2rem 0; }
+figcaption { font-size: .85rem; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.katex { font-size: 1.05em; }
+
+table { width: 100%; border-collapse: collapse; margin: .6rem 0; }
+th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+.status { font-size: .85rem; border: 1px solid #000; padding: 0 .3rem; white-space: nowrap; }
+button { font: inherit; font-size: .9rem; background: #fff; color: #000; border: 1px solid #000; padding: .15rem .6rem; cursor: pointer; }
+button[aria-pressed="true"], button.on { background: #000; color: #fff; }
+
+/* Callouts: the learned-computation Question block, one lead word per kind. */
+.callout { border-left: 3px solid #000; padding-left: .7rem; margin: .8rem 0; }
+.callout > p { margin: .3rem 0; }
+.callout .lead { font-weight: bold; }
+.banner { border: 1px solid #000; padding: .3rem .6rem; margin: .8rem 0; font-size: .9rem; }
+
+/* Anchors: a page link and the exact quote from the PDF. */
+.anchor { margin: 1rem 0 .3rem; padding-left: .7rem; border-left: 1px solid #999; font-size: .92rem; }
+.anchor a.pg { font-weight: bold; text-decoration: none; margin-right: .4rem; white-space: nowrap; }
+.anchor q { font-style: italic; }
+.anchor.current { border-left: 3px solid #000; }
+
+/* Library */
+.paper { margin: .9rem 0; }
+.paper .t { font-weight: bold; }
+.paper .meta { font-size: .9rem; }
+#graph { border: 1px solid #ccc; overflow-x: auto; margin: .6rem 0; }
+#graph svg { display: block; margin: 0 auto; }
+
+/* Reader: a bar on top, then the PDF and the notes. */
+.reader { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.bar { display: flex; align-items: center; gap: .6rem; padding: .35rem 12px; border-bottom: 1px solid #000; font-size: .9rem; flex: none; }
+.bar .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar a { text-decoration: none; }
+.panes { flex: 1; min-height: 0; display: flex; }
+.pdf { flex: 0 0 55%; min-width: 0; border-right: 1px solid #000; }
+.pdf iframe { width: 100%; height: 100%; border: 0; display: block; }
+.notes { flex: 1; min-width: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.notes .page { margin: 1.4rem auto 4rem; }
+.tabs, .drawer-toggle { display: none; }
+
+/* Tablets: the PDF fills the width and the notes slide in as a drawer. */
+@media (max-width: 1000px) and (min-width: 701px) {
+  .pdf { flex: 1 1 100%; border-right: 0; }
+  .notes { position: fixed; top: 2.3rem; right: 0; bottom: 0; width: min(30rem, 85vw); background: #fff;
+           border-left: 1px solid #000; transform: translateX(100%); transition: transform .2s; }
+  body.show-notes .notes { transform: none; }
+  .drawer-toggle { display: inline-block; }
+}
+
+/* Phones: two tabs, Paper and Notes. */
+@media (max-width: 700px) {
+  body { font-size: 17px; }
+  .page { margin: 1.2rem auto; }
+  .tabs { display: flex; gap: .3rem; }
+  .bar .title { font-size: .85rem; }
+  .pdf { flex: 1 1 100%; border-right: 0; }
+  .notes { display: none; }
+  body.tab-notes .pdf { display: none; }
+  body.tab-notes .notes { display: block; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: auto; }
+  table.stack thead { display: none; }
+  table.stack tr { border: 1px solid #999; margin-bottom: .6rem; }
+  table.stack td { border: 0; border-top: 1px solid #ddd; }
+  table.stack td:first-child { border-top: 0; }
+  .notes table:not(.stack) { display: block; overflow-x: auto; }
+}

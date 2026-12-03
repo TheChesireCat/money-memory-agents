@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money and Memory Papers</title>
+<meta name="description" content="The papers behind a study of money and memory among LLM agents, each beside close-reading notes.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<h1>Money and Memory: the Papers</h1>
+<p class="sub">Can self-interested strangers keep helping each other, and does it matter whether they have money or only a public
+record of who helped whom? These are the papers behind our replication of Bigoni, Camera and Casari's <i>Money is more than
+memory</i> with LLM agents. Each opens beside close-reading notes that question it as well as explain it.</p>
+
+<p><button id="offline">Save for offline</button> <span class="small muted" id="offline-status"></span></p>
+
+<div id="library"></div>
+
+<h2>How they connect</h2>
+<p class="small">Each arrow reads "this paper ▸ relation ▸ that paper", taken from the notes. Click a paper to open it.</p>
+<div id="graph"><p class="small muted" style="padding:.5rem">Drawing…</p></div>
+</div>
+
+<script src="assets/vendor/js-yaml.min.js"></script>
+<script src="assets/vendor/viz-standalone.js"></script>
+<script>
+const groupsBox = document.getElementById("library");
+
+async function main() {
+  const list = await (await fetch("papers.json")).json();
+
+  // The library, grouped like the README.
+  for (const g of list.groups) {
+    groupsBox.insertAdjacentHTML("beforeend", `<h2>${g.title}</h2>`);
+    for (const p of list.papers.filter(p => p.group === g.id)) {
+      groupsBox.insertAdjacentHTML("beforeend",
+        `<div class="paper"><a class="t" href="read.html?p=${p.slug}">${p.title}</a>` +
+        `<div class="meta">${p.authors} (${p.year}). ${p.venue}.</div>` +
+        `<div class="meta"><i>${p.question}</i> <span class="status" id="st-${p.slug}">no notes</span></div></div>`);
+    }
+  }
+
+  // Read each notes file's front matter for its status and links.
+  const edges = [];
+  await Promise.all(list.papers.map(async p => {
+    const r = await fetch(`notes/${p.slug}.md`);
+    if (!r.ok) return;
+    const m = (await r.text()).match(/^---\n([\s\S]*?)\n---/);
+    const meta = m ? jsyaml.load(m[1]) || {} : {};
+    document.getElementById(`st-${p.slug}`).textContent = meta.status === "checked" ? "checked" : "generated notes";
+    for (const l of meta.links || []) edges.push([p.slug, l.to, l.relation]);
+  }));
+
+  // The diagram, drawn with Graphviz (viz.js). Plain black and white, like the rest of the page.
+  const ids = Object.fromEntries(list.papers.map((p, i) => [p.slug, "n" + i]));
+  const used = new Set(edges.flat().filter(s => ids[s]));
+  const label = s => s.replace(/"/g, '\\"');
+  let dot = 'digraph G { rankdir=LR; bgcolor="white"; nodesep=0.25; ranksep=0.5;\n' +
+    'node [shape=box, style="rounded", fontname="Libertinus Serif, Georgia, serif", fontsize=11, color="black", margin="0.12,0.05"];\n' +
+    'edge [fontname="Libertinus Serif, Georgia, serif", fontsize=9, color="#555", arrowsize=0.6];\n';
+  for (const p of list.papers) if (used.has(p.slug))
+    dot += `${ids[p.slug]} [label="${label(p.short)}", href="read.html?p=${p.slug}", target="_top"];\n`;
+  for (const [a, b, rel] of edges) if (ids[a] && ids[b])
+    dot += `${ids[a]} -> ${ids[b]} [label="${label(rel.replace(/-/g, " "))}"];\n`;
+  dot += "}";
+  const graph = document.getElementById("graph");
+  if (!edges.length) { graph.innerHTML = '<p class="small muted" style="padding:.5rem">No links yet.</p>'; return; }
+  const viz = await Viz.instance();
+  graph.innerHTML = "";
+  graph.appendChild(viz.renderSVGElement(dot));
+}
+
+// Offline: ask the service worker to cache every page, PDF, note and script.
+document.getElementById("offline").onclick = async () => {
+  const status = document.getElementById("offline-status");
+  if (!("serviceWorker" in navigator)) { status.textContent = "This browser can't save the site for offline use."; return; }
+  const reg = await navigator.serviceWorker.ready;
+  status.textContent = "Saving…";
+  navigator.serviceWorker.onmessage = e => {
+    if (e.data.type === "progress") status.textContent = `Saving… ${e.data.done} of ${e.data.total} files`;
+    if (e.data.type === "done") status.textContent = `Saved ${e.data.total} files. The library now opens without a connection.` +
+      (e.data.failed ? ` ${e.data.failed} files failed; try again.` : "");
+  };
+  reg.active.postMessage({ type: "saveAll" });
+};
+
+main();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
