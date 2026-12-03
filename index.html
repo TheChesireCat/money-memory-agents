@@ -21,7 +21,7 @@ memory</i> with LLM agents. Each opens beside close-reading notes that question 
 <div id="library"></div>
 
 <h2>How they connect</h2>
-<p class="small">Each arrow reads "this paper ▸ relation ▸ that paper", taken from the notes. Click a paper to open it.</p>
+<p class="small">Each arrow reads "this paper ▸ relation ▸ that paper", taken from the notes. Click a paper to open it; scroll the box sideways to see all of it.</p>
 <div id="graph"><p class="small muted" style="padding:.5rem">Drawing…</p></div>
 </div>
 
@@ -71,7 +71,13 @@ async function main() {
   if (!edges.length) { graph.innerHTML = '<p class="small muted" style="padding:.5rem">No links yet.</p>'; return; }
   const viz = await Viz.instance();
   graph.innerHTML = "";
-  graph.appendChild(viz.renderSVGElement(dot));
+  const svg = viz.renderSVGElement(dot);
+  // Draw at a readable size (70% of Graphviz's natural size); the box scrolls sideways if it is wider than the page.
+  const ptToPx = 4 / 3;
+  svg.style.maxWidth = "none";
+  svg.style.width = Math.round(parseFloat(svg.getAttribute("width")) * ptToPx * 0.7) + "px";
+  svg.style.height = "auto";
+  graph.appendChild(svg);
 }
 
 // Offline: ask the service worker to cache every page, PDF, note and script.
