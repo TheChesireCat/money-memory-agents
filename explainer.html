@@ -606,8 +606,11 @@ humans, credit pushed cooperation below Memory. For our agents, credit is far ab
 points) and Memory (7.8% Gemma, 15.3% Qwen in step 3). At these levels, scarcity holds our agents back more than it
 helps them.</li>
 <li><b>Two steps with scarce tickets nearly stopped trade.</b> We expected two steps to help. Instead most Blues offered
-nothing, and Red then had no reason to help. The notes call this "hoarding": a Blue keeping its ticket instead of
-offering it, perhaps to save it for later. Nobody has read the reasoning texts yet to check that this is the reason.</li>
+nothing, and Red then had no reason to help. We first guessed "hoarding", a Blue saving its only ticket for later. The
+reasoning texts point elsewhere: Blues mostly refuse when the Red they face holds no ticket, and write that such a Red
+can't take part ("Since my counterpart has zero tickets, offering a ticket for Z is pointless", Gemma). The rules say
+otherwise: only Blue needs a ticket. The prompt shows each player whether the other holds any tickets, right next to
+the rule that a Blue with none can't trade, which may be where the mix-up starts. Step 6b measures it.</li>
 <li><b>The models split under credit with two steps:</b> Qwen 54%, Gemma 8%.</li>
 </ul>
 
@@ -762,8 +765,15 @@ has only 2 pairs. The panels look alike: size does not move any line.</figcaptio
 no downturn up to 2 tickets per person, so the "too much money lets defectors back in" effect predicted by Ferraciolli et
 al. (2025) has not appeared in this range. Gemma's dip at $\mu = 1$ is within the noise of 5 seeds.</li>
 <li><b>Qwen's two-step game catches up with the menu at 2 tickets per person; Gemma's does not.</b></li>
-<li><b>Blues offer a ticket more often when tickets are plentiful</b>, on both models. That fits the "hoarding" reading of
-step 4: a Blue holding its only ticket keeps it. The reasoning texts still haven't been read to confirm the reason.</li>
+<li><b>Blues offer a ticket more often when tickets are plentiful</b>, on both models, but not because they can spare
+one. What matters is the Red they face. In the two-step game, Blues offered to a Red holding a ticket 84% of the time on
+Qwen and 44% on Gemma, against 32% and 16% to a Red holding none. The gap holds inside every game with enough of both
+cases (21 on Qwen, 22 on Gemma), so it is not just that some games trade more than others. With the supply and the
+Red's balance fixed, a Blue holding 2 or more tickets offers about as often as one holding its last ticket.</li>
+<li><b>The reasoning texts agree.</b> By a rough keyword count, about 80% of Qwen's refusals and 50% of Gemma's mention the
+Red's zero balance; 15 to 25% mention keeping the ticket or later rounds. So saving the ticket is a minor reason, not
+the main one. More tickets help mostly because the Red is then more likely to hold one already: 8 to 9% of meetings at
+0.25 tickets per person, 84 to 90% at 2.</li>
 </ul>
 
 <p><b>The free-rider.</b> In the two-step game both models help the free-rider in exactly 0, 10, 10, 20 and 20% of its
@@ -901,7 +911,8 @@ cells within 2.4). One replicate is not an estimate of typical variation, but ga
 need a replicate before they count.</li>
 </ol>
 <p><b>Not yet supported:</b> that scarcity blocks free-riders (in the two-step game the rules decide how often it is
-helped, and on Gemma it still gains), that agents hoard tickets out of caution, and that agents ignore their history.</p>
+helped, and on Gemma it still gains), and that agents ignore their history. Hoarding out of caution is mostly ruled
+out (step 6b): Blues hold back when the Red has no ticket, which the rules don't require.</p>
 <p><b>Not yet measured:</b> how much individual agents differ from each other. Arruda et al. (2026) found LLM agents
 far more alike than human subjects. The Bigoni paper reports per-subject behaviour we could compare against.</p>
 <p><b>Controls still missing:</b></p>
@@ -917,8 +928,10 @@ job first, since the comparison now crosses jobs and code versions.</p></div>
 <div class="question"><p>Should the free-rider result be reported as "help given to the free-rider compared with help to other
 agents" instead of the earnings gap?</p><p><b>Recommended: yes.</b> The gap can't tell blocking the free-rider apart from
 everyone stopping.</p></div>
-<div class="question"><p>Should we read a sample of Blue reasoning texts from scarce two-step before calling it hoarding?</p>
-<p><b>Recommended: yes.</b> It is a short CPU job on AICR, and step 6b's rising offer rate now depends on that reading.</p></div>
+<div class="question"><p>Should we rerun scarce two-step with one added sentence: "Red can receive a ticket even when it
+holds none"?</p>
+<p><b>Recommended: yes.</b> If Blues stop refusing Reds with no ticket, the near-collapse of step 4 was a misreading of
+the rules, not a property of money, and it is one small job to find out.</p></div>
 <div class="question"><p>Should the two missing controls (locked tickets in full groups, a four-option Baseline) run before any
 more scaling?</p><p><b>Recommended: yes.</b> They decide whether the Money result is about money at all, and every
 step 6 result rests on it.</p></div>
