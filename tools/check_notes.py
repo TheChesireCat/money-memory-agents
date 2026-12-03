@@ -17,9 +17,11 @@ ANCHOR = re.compile(r'^>\s*p\.\s*(\d+)\s*\|\s*["“](.+?)["”]\s*$')
 CALLOUT = re.compile(r'^>\s*\[!([a-z]+)\]')
 
 def page_texts(pdf):
-    """One string per PDF page, in viewer page order."""
-    out = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
-    return out.split("\f")
+    """One string per PDF page, in viewer page order. Each page holds two extractions joined together:
+    reading order (right for two-column papers, where a sentence wraps inside its column) and -layout."""
+    run = lambda *a: subprocess.run(["pdftotext", *a, str(pdf), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
+    flow, layout = run(), run("-layout")
+    return [f + "\n" + l for f, l in zip(flow, layout)]
 
 def norm(s):
     s = s.lower()
